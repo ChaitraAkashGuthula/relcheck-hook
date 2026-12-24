@@ -13,6 +13,7 @@ STOP_WORDS = {
     "being", "have", "has", "had", "do", "does", "did", "will", "would", "can", "could", "should", "this", "that",
     "these", "those", "what", "which", "who", "when", "where", "why", "how", "it", "its", "my", "your", "our", "me",
     "you", "we", "they", "make", "give", "show", "build", "create", "please", "just", "some", "any", "want", "need",
+    "professionally", "properly", "cleanly", "correctly", "manner", "good", "better", "best", "nice", "really",
 }
 
 
@@ -64,11 +65,15 @@ def _normalize(word: str) -> str:
     return cleaned
 
 
+def _tokenize(text: str) -> list[str]:
+    """Split text including URL/path punctuation so `https://github.com/...` yields `github`."""
+    return [tok for tok in re.split(r"[^a-zA-Z0-9]+", text.lower()) if tok]
+
+
 def _extract_terms(text: str) -> list[tuple[str, str]]:
     seen: set[str] = set()
     terms: list[tuple[str, str]] = []
-    for raw in text.split():
-        word = re.sub(r"[^a-zA-Z0-9_-]", "", raw).lower()
+    for word in _tokenize(text):
         if len(word) < 3 or word in STOP_WORDS:
             continue
         stem = _normalize(word)
@@ -81,8 +86,8 @@ def _extract_terms(text: str) -> list[tuple[str, str]]:
 
 def _term_counts(text: str) -> Counter[str]:
     counts: Counter[str] = Counter()
-    for raw in text.split():
-        stem = _normalize(raw)
+    for word in _tokenize(text):
+        stem = _normalize(word)
         if len(stem) >= 2 and stem not in STOP_WORDS:
             counts[stem] += 1
     return counts
