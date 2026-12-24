@@ -53,15 +53,18 @@ def _normalize(word: str) -> str:
     if len(cleaned) <= 3:
         return cleaned
     if cleaned.endswith("ing") and len(cleaned) > 5:
-        return cleaned[:-3]
-    if cleaned.endswith("ies") and len(cleaned) > 4:
-        return cleaned[:-3] + "y"
-    if cleaned.endswith("ed") and len(cleaned) > 4:
-        return cleaned[:-2]
-    if cleaned.endswith("es") and len(cleaned) > 4:
-        return cleaned[:-2]
-    if cleaned.endswith("s") and len(cleaned) > 3 and not cleaned.endswith("ss"):
-        return cleaned[:-1]
+        cleaned = cleaned[:-3]
+    elif cleaned.endswith("ies") and len(cleaned) > 4:
+        cleaned = cleaned[:-3] + "y"
+    elif cleaned.endswith("ed") and len(cleaned) > 4:
+        cleaned = cleaned[:-2]
+    elif cleaned.endswith("es") and len(cleaned) > 4:
+        cleaned = cleaned[:-2]
+    elif cleaned.endswith("s") and len(cleaned) > 3 and not cleaned.endswith("ss"):
+        cleaned = cleaned[:-1]
+    # Strip trailing silent 'e' so delete/deleted, clone/cloned, update/updated share one stem
+    if cleaned.endswith("e") and len(cleaned) > 3:
+        cleaned = cleaned[:-1]
     return cleaned
 
 
